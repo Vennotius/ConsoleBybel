@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -23,6 +24,16 @@ public sealed class Corpus
     public required Dictionary<string, List<(string Form, int Score)>> Forms { get; init; }
     // Folded word -> its related words, as spelt in the AOV; one way, a row per direction.
     public required Dictionary<string, List<(string Word, int Score)>> Related { get; init; }
+
+    // Each folded word of the text (a run of letters or digits) and where it starts, in text order.
+    public required FrozenDictionary<string, int[]> Words { get; init; }
+    // Words.Keys joined by '\n' (one IndexOf finds every word holding a piece), and where each key starts in it.
+    public required string Vocabulary { get; init; }
+    public required int[] VocabularyStarts { get; init; }
+    // The numbers the text spells out, with their values (Numbers.cs).
+    public required NumberIndex Numbers { get; init; }
+    // Each "moet ... nie" that says moenie: its verse, start in the verse and length (SearchEngine.AllMoetNie).
+    public (int V, int Start, int Length)[] MoetNie { get; private set; } = null!;
 
     public static Corpus Load()
     {
@@ -54,17 +65,45 @@ public sealed class Corpus
             sb.Append(verses[i].AovText).Append('\n');
         }
         var text = sb.ToString();
-        return new Corpus
+        var folded = Fold.Apply(text);
+        var words = IndexWords(text, folded);
+        var keys = words.Keys;
+        var vocabularyStarts = new int[keys.Length];
+        for (var k = 1; k < keys.Length; k++) vocabularyStarts[k] = vocabularyStarts[k - 1] + keys[k - 1].Length + 1;
+
+        var corpus = new Corpus
         {
             Verses = [.. verses],
             Text = text,
-            Folded = Fold.Apply(text),
+            Folded = folded,
             Starts = starts,
             XrefIn70 = [.. in70],
             XrefLinks = [.. links.Select(l => l.ToArray())],
             Forms = LoadForms(),
             Related = LoadRelated(),
+            Words = words,
+            Vocabulary = string.Join('\n', keys),
+            VocabularyStarts = vocabularyStarts,
+            Numbers = new NumberIndex(folded),
         };
+        corpus.MoetNie = SearchEngine.AllMoetNie(corpus);
+        return corpus;
+    }
+
+    static FrozenDictionary<string, int[]> IndexWords(string text, string folded)
+    {
+        var words = new Dictionary<string, List<int>>();
+        var lookup = words.GetAlternateLookup<ReadOnlySpan<char>>();
+        for (int i = 0; i < text.Length;)
+        {
+            if (!char.IsLetterOrDigit(text[i])) { i++; continue; }
+            int start = i;
+            while (i < text.Length && char.IsLetterOrDigit(text[i])) i++;
+            var w = folded.AsSpan(start, i - start);
+            if (!lookup.TryGetValue(w, out var at)) lookup[w] = at = [];
+            at.Add(start);
+        }
+        return words.ToFrozenDictionary(e => e.Key, e => e.Value.ToArray());
     }
 
     static Dictionary<string, List<(string Form, int Score)>> LoadForms()

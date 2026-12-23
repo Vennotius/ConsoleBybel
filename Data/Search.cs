@@ -11,12 +11,13 @@ public static class Search
 {
     private static Corpus? _corpus;     // loaded by the first search
 
-    /// <summary><paramref name="canonical"/>: equal scores in Bible order, not by cross-references.</summary>
-    public static List<Hit> Run(BookNames names, string typed, bool canonical)
+    /// <summary><paramref name="canonical"/>: equal scores in Bible order, not by cross-references.
+    /// <paramref name="books"/>: only these books' verses (by number; none: all).</summary>
+    public static List<Hit> Run(BookNames names, string typed, bool canonical, IReadOnlySet<int>? books = null)
     {
         _corpus ??= Corpus.Load();
         var c = _corpus;
-        var (terms, results) = SearchEngine.Search(c, typed, canonical);
+        var (terms, results) = SearchEngine.Search(c, typed, canonical, books);
         var shades = SearchEngine.Shades(terms);
         return results.Select(r =>
         {
@@ -45,7 +46,7 @@ public static class Search
     /// longer word or with other accents, a form of it or a related word, on its letters.</summary>
     private static Attr Colour(Span s)
     {
-        var part = !s.WholeWord || !s.DiacriticsExact || s.Kind != "word";
+        var part = !s.WholeWord || !s.DiacriticsExact || s.Kind != MatchKind.Word;
         if (s.Shade is not { } n) return part ? Attr.PartGrey : Attr.MarkGrey;
         return (Attr)((int)(part ? Attr.Part0 : Attr.Mark0) + n);
     }

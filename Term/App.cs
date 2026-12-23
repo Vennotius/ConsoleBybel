@@ -164,8 +164,14 @@ public sealed class App(Screen s, string code, Book book)
     /// <summary>A new search: no books chosen.</summary>
     private void Find(string text)
     {
-        _found = new FoundList(text, Search.Run(_names, text, _canonical), _canonical);
+        _found = Found(text);
         _listing = true;
+    }
+
+    private FoundList Found(string text, HashSet<int>? chosen = null)
+    {
+        var canonical = _canonical;
+        return new FoundList(text, books => Search.Run(_names, text, canonical, books), canonical, chosen);
     }
 
     private void Picking(BookPicker picker, ConsoleKeyInfo k)
@@ -214,7 +220,7 @@ public sealed class App(Screen s, string code, Book book)
             case ConsoleKey.O:
                 // The search again: which pair keeps a verse depends on the order. The books stay.
                 _canonical = !_canonical;
-                _found = new FoundList(list.Typed, Search.Run(_names, list.Typed, _canonical), _canonical, list.Chosen);
+                _found = Found(list.Typed, list.Chosen);
                 return;
             case ConsoleKey.Enter:
                 if (list.Current is not { } hit) return;
