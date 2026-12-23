@@ -113,7 +113,7 @@ p	prose	p	0	{24}Toe Nahor negen-en-twintig jaar oud was, het hy die vader van Te
 p	prose	p	0	{26}Toe Tera sewentig jaar oud was, het hy die vader geword van Abram, Nahor en Haran.
 p	prose	p	0	{27}En dit is die stamboom van Tera: Tera het die vader geword van Abram, Nahor en Haran, en Haran van Lot. {28}En Haran het gesterwe terwyl sy vader Tera nog geleef het, in sy geboorteland, in Ur van die Chaldeërs. {29}En Abram en Nahor het vir hulle vroue geneem. Die naam van Abram se vrou was Sarai, en die naam van Nahor se vrou was Milka, die dogter van Haran, die vader van Milka en die vader van Jiska. {30}En Sarai was onvrugbaar, sy het geen kind gehad nie.
 p	prose	p	0	{31}En Tera het sy seun Abram geneem en Lot, die seun van Haran, sy kleinseun, en Sarai, sy skoondogter, die vrou van sy seun Abram, en dié het saam met hulle uit Ur van die Chaldeërs getrek om na die land Kanaän te gaan. En hulle het tot by Haran gekom en daar gaan woon.
-p	prose	p	0	{32}En die dae van Tera was twee-honderd-en-vyf jaar, en Tera het in Haran gesterwe.
+p	prose	p	0	{32}En die dae van Tera was tweehonderd-en-vyf jaar, en Tera het in Haran gesterwe.
 c	12
 h	section	s	2	Die HERE roep Abram
 p	prose	p	0	{1}EN die HERE het aan Abram gesê: Gaan jy uit jou land en uit jou familie en uit jou vader se huis, na die land wat Ek jou sal wys. {2}En Ek sal jou ’n groot nasie maak en jou seën en jou naam so groot maak, dat jy ’n seën sal wees. {3}En Ek sal seën diegene wat jou seën, en hom vervloek wat jou vervloek; en in jou sal al die geslagte van die aarde geseën word.

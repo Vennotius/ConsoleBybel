@@ -21,6 +21,7 @@ public sealed class FoundList
 
     private readonly string _typed;
     private readonly List<Hit> _all;
+    private readonly Func<HashSet<int>, List<Hit>> _find;      // the search within the books given (none: all)
     private readonly bool _canonical;
     private readonly HashSet<int> _chosen;  // the books kept (by number); none: all
     private readonly List<(BookName Book, int Count)> _books;   // those with results, in Bible order
@@ -37,9 +38,10 @@ public sealed class FoundList
     private int _pick;
     private int _pickTop;
 
-    public FoundList(string typed, List<Hit> all, bool canonical, HashSet<int>? chosen = null)
+    public FoundList(string typed, Func<HashSet<int>, List<Hit>> find, bool canonical, HashSet<int>? chosen = null)
     {
-        (_typed, _all, _canonical, _chosen) = (typed, all, canonical, chosen ?? []);
+        var all = find([]);
+        (_typed, _all, _find, _canonical, _chosen) = (typed, all, find, canonical, chosen ?? []);
         // Counted: verses with every typed word, or, if none has them all, every verse.
         _countsFull = all.Any(h => h.Full);
         _books = all.GroupBy(h => h.Ref.Book)
@@ -54,10 +56,11 @@ public sealed class FoundList
     public Hit? Current => _hits.Count == 0 ? null : _hits[_at];
     public bool Picking => _picked is not null;
 
-    /// <summary>The verses of the chosen books, the first chosen.</summary>
+    /// <summary>The verses of the chosen books, the first chosen: searched again, since two verses
+    /// may match together there though another book's verse has every word.</summary>
     private void Keep()
     {
-        _hits = _chosen.Count == 0 ? _all : _all.Where(h => _chosen.Contains(h.Ref.Book.Number)).ToList();
+        _hits = _chosen.Count == 0 ? _all : _find(_chosen);
         _refWidth = _hits.Count == 0 ? 0 : _hits.Max(h => h.Ref.Named().Length);
         _rows.Clear();
         _room = 0;
