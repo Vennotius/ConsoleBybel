@@ -72,6 +72,7 @@ woorde tel ook, en ander vorme van ’n woord word saam gevind (*broers* vind *b
 | `==Gees` | Ook hoofletters en aksente net so |
 | `lewe*`, `*heid`, `ge*nes` | `*` staan vir enige letters |
 | `vrees \| bang` | Die een of die ander |
+| `99`, `3de` | Ook getalle wat in woorde geskryf is (*nege-en-negentig*, *derde*) |
 
 ## Bou dit self
 
